@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hey BestFriend</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap');
+
+  :root{
+    --cream:#FFF7EC;
+    --blush:#FFC7D6;
+    --coral:#FF6F91;
+    --gold:#FFCB4C;
+    --sky:#7FD1E0;
+    --plum:#4A2545;
+    --plum-soft:#7A5570;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0; padding:0; height:100%;
+    font-family:'Quicksand', sans-serif;
+    color:var(--plum);
+    background:
+      radial-gradient(circle at 15% 20%, #FFE3EC 0%, transparent 45%),
+      radial-gradient(circle at 85% 15%, #FFF1CE 0%, transparent 40%),
+      radial-gradient(circle at 80% 85%, #D8F3F8 0%, transparent 45%),
+      var(--cream);
+    overflow-x:hidden;
+  }
+
+  .stage{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding:32px 18px;
+  }
+
+  /* ---------- floating ambient shapes ---------- */
+  .float-deco{
+    position:absolute;
+    pointer-events:none;
+    opacity:0.7;
+    animation:drift 7s ease-in-out infinite;
+  }
+  @keyframes drift{
+    0%,100%{ transform:translateY(0) rotate(0deg); }
+    50%{ transform:translateY(-18px) rotate(8deg); }
+  }
+
+  /* ---------- screens ---------- */
+  .screen{
+    width:100%;
+    max-width:560px;
+    display:none;
+    animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .screen.active{ display:block; }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(24px) scale(.98); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .card{
+    background:#FFFDF9;
+    border-radius:32px;
+    padding:44px 36px 38px;
+    box-shadow:
+      0 2px 0 rgba(255,255,255,0.8) inset,
+      0 24px 60px -20px rgba(74,37,69,0.28);
+    border:2px solid #FFE3EC;
+    position:relative;
+    overflow:hidden;
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-family:'Fredoka', sans-serif;
+    font-size:13px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--coral);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+
+  h1{
+    font-family:'Fredoka', sans-serif;
+    font-size:clamp(28px, 6vw, 38px);
+    line-height:1.15;
+    margin:0 0 10px;
+    color:var(--plum);
+  }
+
+  .sub{
+    font-size:16px;
+    color:var(--plum-soft);
+    margin:0 0 26px;
+    font-weight:600;
+  }
+
+  .duo{
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:6px;
+    margin:0 auto 18px;
+    height:150px;
+  }
+  .duo svg{ overflow:visible; }
+
+  .bounce-l{ animation:bounceL 2.6s ease-in-out infinite; transform-origin:bottom center; }
+  .bounce-r{ animation:bounceR 2.6s ease-in-out infinite .2s; transform-origin:bottom center; }
+  @keyframes bounceL{
+    0%,100%{ transform:translateY(0) rotate(-2deg); }
+    50%{ transform:translateY(-10px) rotate(2deg); }
+  }
+  @keyframes bounceR{
+    0%,100%{ transform:translateY(0) rotate(2deg); }
+    50%{ transform:translateY(-10px) rotate(-2deg); }
+  }
+
+  .field-label{
+    display:block;
+    text-align:left;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--plum-soft);
+    margin:0 0 8px 4px;
+  }
+
+  input#nameInput{
+    width:100%;
+    font-family:'Quicksand', sans-serif;
+    font-size:18px;
+    font-weight:700;
+    color:var(--plum);
+    padding:16px 18px;
+    border-radius:18px;
+    border:2.5px solid #FFD9E4;
+    background:#FFFAF4;
+    outline:none;
+    margin-bottom:22px;
+    transition:border-color .2s, box-shadow .2s, transform .2s;
+  }
+  input#nameInput::placeholder{ color:#C9A7BC; font-weight:600; }
+  input#nameInput:focus{
+    border-color:var(--coral);
+    box-shadow:0 0 0 5px rgba(255,111,145,0.16);
+    transform:translateY(-1px);
+  }
+
+  .btn-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  button{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    cursor:pointer;
+    border:none;
+    border-radius:999px;
+    padding:15px 26px;
+    transition:transform .18s ease, box-shadow .18s ease, background .2s;
+    flex:1 1 180px;
+  }
+  button:focus-visible{ outline:3px solid var(--sky); outline-offset:3px; }
+
+  .btn-primary{
+    background:linear-gradient(135deg, var(--coral), #FF8FA8);
+    color:#fff;
+    box-shadow:0 10px 22px -8px rgba(255,111,145,0.65);
+  }
+  .btn-primary:hover{ transform:translateY(-2px) scale(1.02); box-shadow:0 14px 26px -8px rgba(255,111,145,0.75); }
+  .btn-primary:active{ transform:translateY(0) scale(0.98); }
+
+  .btn-ghost{
+    background:#FFF1E9;
+    color:var(--plum-soft);
+    border:2px solid #FFE1CF;
+  }
+  .btn-ghost:hover{ transform:translateY(-2px); background:#FFE8DA; }
+
+  .hint{
+    margin-top:16px;
+    font-size:12.5px;
+    color:#B79AAE;
+    font-weight:600;
+  }
+
+  /* ---------- tease screen ---------- */
+  #teaseScreen .card{ padding:40px 30px; }
+  .wobble{ animation:wobble .5s ease; }
+  @keyframes wobble{
+    0%,100%{ transform:rotate(0deg); }
+    25%{ transform:rotate(-4deg); }
+    75%{ transform:rotate(4deg); }
+  }
+
+  /* ---------- celebration screen ---------- */
+  #celebrateScreen{ max-width:600px; }
+  .ribbon{
+    display:inline-block;
+    background:var(--gold);
+    color:var(--plum);
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:8px 18px;
+    border-radius:999px;
+    margin-bottom:16px;
+    box-shadow:0 6px 14px -6px rgba(255,203,76,0.7);
+  }
+
+  .hey-name{
+    font-family:'Fredoka', sans-serif;
+    font-size:clamp(34px, 8vw, 52px);
+    color:var(--coral);
+    margin:0 0 6px;
+    line-height:1.05;
+  }
+
+  .celebrate-sub{
+    font-size:16.5px;
+    font-weight:600;
+    color:var(--plum-soft);
+    max-width:400px;
+    margin:0 auto 22px;
+    line-height:1.5;
+  }
+
+  .duo-big{
+    height:210px;
+    margin:6px auto 20px;
+  }
+
+  .badge{
+    background:linear-gradient(135deg, #FFF3D6, #FFE3EC);
+    border:2px dashed var(--coral);
+    border-radius:20px;
+    padding:14px 18px;
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--plum);
+    margin-bottom:24px;
+  }
+
+  .replay{
+    background:none;
+    border:none;
+    color:var(--plum-soft);
+    font-family:'Quicksand', sans-serif;
+    font-weight:700;
+    font-size:13.5px;
+    text-decoration:underline;
+    cursor:pointer;
+    margin-top:6px;
+  }
+
+  /* confetti */
+  .confetti-piece{
+    position:fixed;
+    top:-20px;
+    width:9px; height:14px;
+    border-radius:2px;
+    opacity:0.9;
+    pointer-events:none;
+    animation-name:fall;
+    animation-timing-function:linear;
+    z-index:5;
+  }
+  @keyframes fall{
+    to{ transform:translateY(110vh) rotate(540deg); opacity:0.4; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- ambient decorations -->
+  <svg class="float-deco" style="top:8%;left:6%;width:34px;" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-10-9.3C.4 8 2.6 4 6.4 4c2 0 3.6 1.1 4.6 2.7C12 5.1 13.6 4 15.6 4 19.4 4 21.6 8 20 11.7 17.5 16.4 12 21 12 21z" fill="#FFB6C9"/></svg>
+  <svg class="float-deco" style="top:16%;right:8%;width:26px;animation-delay:1s;" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" fill="#FFCB4C"/></svg>
+  <svg class="float-deco" style="bottom:14%;left:10%;width:22px;animation-delay:2s;" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" fill="#7FD1E0"/></svg>
+  <svg class="float-deco" style="bottom:10%;right:12%;width:30px;animation-delay:.6s;" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-10-9.3C.4 8 2.6 4 6.4 4c2 0 3.6 1.1 4.6 2.7C12 5.1 13.6 4 15.6 4 19.4 4 21.6 8 20 11.7 17.5 16.4 12 21 12 21z" fill="#FF9EB6"/></svg>
+
+  <!-- ===================== SCREEN 1: LANDING ===================== -->
+  <div class="screen active" id="landingScreen">
+    <div class="card">
+      <div class="eyebrow">A tiny page, made just for you</div>
+      <h1>You are cordially<br/>summoned 💌</h1>
+      <p class="sub">One question. Two buttons. Choose wisely.</p>
+
+      <div class="duo">
+        <div class="bounce-l">
+          <svg width="70" height="140" viewBox="0 0 70 140" fill="none">
+            <!-- girl -->
+            <ellipse cx="35" cy="132" rx="20" ry="6" fill="#FFD9E4"/>
+            <path d="M22 118 L18 92 Q35 82 52 92 L48 118 Z" fill="#FF6F91"/>
+            <rect x="24" y="86" width="22" height="34" rx="9" fill="#FF6F91"/>
+            <path d="M16 96 Q10 108 18 118" stroke="#FF6F91" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M54 96 Q60 108 52 118" stroke="#FF6F91" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="35" cy="62" r="22" fill="#FFDCC2"/>
+            <path d="M14 58 Q12 30 35 28 Q58 30 56 58 Q54 40 35 40 Q16 40 14 58Z" fill="#4A2545"/>
+            <path d="M12 55 Q6 78 16 92" stroke="#4A2545" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <path d="M58 55 Q64 78 54 92" stroke="#4A2545" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <circle cx="27" cy="63" r="2.4" fill="#4A2545"/>
+            <circle cx="43" cy="63" r="2.4" fill="#4A2545"/>
+            <path d="M28 72 Q35 77 42 72" stroke="#4A2545" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <circle cx="21" cy="68" r="3.5" fill="#FF9EB6" opacity="0.6"/>
+            <circle cx="49" cy="68" r="3.5" fill="#FF9EB6" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="bounce-r">
+          <svg width="70" height="140" viewBox="0 0 70 140" fill="none">
+            <!-- boy -->
+            <ellipse cx="35" cy="132" rx="20" ry="6" fill="#D8F3F8"/>
+            <rect x="21" y="88" width="28" height="32" rx="8" fill="#7FD1E0"/>
+            <rect x="24" y="86" width="22" height="12" rx="4" fill="#5FB8C9"/>
+            <path d="M16 96 Q10 106 18 116" stroke="#7FD1E0" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M54 96 Q60 106 52 116" stroke="#7FD1E0" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <rect x="26" y="118" width="8" height="16" rx="3" fill="#4A2545"/>
+            <rect x="36" y="118" width="8" height="16" rx="3" fill="#4A2545"/>
+            <circle cx="35" cy="62" r="22" fill="#FFDCC2"/>
+            <path d="M13 58 Q11 32 35 30 Q59 32 57 58 Q57 44 35 44 Q13 44 13 58Z" fill="#2F2340"/>
+            <circle cx="27" cy="63" r="2.4" fill="#4A2545"/>
+            <circle cx="43" cy="63" r="2.4" fill="#4A2545"/>
+            <path d="M28 73 Q35 78 42 73" stroke="#4A2545" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <label class="field-label" for="nameInput">Type your name</label>
+      <input id="nameInput" type="text" placeholder="e.g. Enter your Sweet Nmae" maxlength="24" autocomplete="off" />
+
+      <div class="btn-row">
+        <button class="btn-primary" id="bestFriendBtn">💛 My Best Friend</button>
+        <button class="btn-ghost" id="somethingElseBtn">Something Else</button>
+      </div>
+      <div class="hint">psst — there is only one correct button</div>
+    </div>
+  </div>
+
+  <!-- ===================== SCREEN 2: TEASE ===================== -->
+  <div class="screen" id="teaseScreen">
+    <div class="card">
+      <div style="font-size:52px;margin-bottom:6px;">🙄</div>
+      <h1 id="teaseTitle">Nice try.</h1>
+      <p class="sub" id="teaseSub">There is only one right answer here.</p>
+      <div class="btn-row">
+        <button class="btn-primary" id="teaseBackBtn">Okay fine, let me pick again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SCREEN 3: CELEBRATE ===================== -->
+  <div class="screen" id="celebrateScreen">
+    <div class="card">
+      <div class="ribbon">✓ Verified Best Friend</div>
+      <h1 class="hey-name" id="heyName">Hey Pooja!</h1>
+      <p class="celebrate-sub">You clicked the right button. Obviously. Because it's true — you're my person, my ride-or-die, my favorite notification.</p>
+
+      <div class="duo duo-big">
+        <div class="bounce-l">
+          <svg width="90" height="180" viewBox="0 0 70 140" fill="none">
+            <ellipse cx="35" cy="132" rx="20" ry="6" fill="#FFD9E4"/>
+            <path d="M22 118 L18 92 Q35 82 52 92 L48 118 Z" fill="#FF6F91"/>
+            <rect x="24" y="86" width="22" height="34" rx="9" fill="#FF6F91"/>
+            <path d="M50 100 Q60 96 66 100" stroke="#FFDCC2" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <path d="M16 96 Q10 108 18 118" stroke="#FF6F91" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="35" cy="62" r="22" fill="#FFDCC2"/>
+            <path d="M14 58 Q12 30 35 28 Q58 30 56 58 Q54 40 35 40 Q16 40 14 58Z" fill="#4A2545"/>
+            <path d="M12 55 Q6 78 16 92" stroke="#4A2545" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <circle cx="27" cy="61" r="2.4" fill="#4A2545"/>
+            <circle cx="43" cy="61" r="2.4" fill="#4A2545"/>
+            <path d="M27 70 Q35 78 43 70" stroke="#4A2545" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <circle cx="21" cy="67" r="3.5" fill="#FF9EB6" opacity="0.7"/>
+            <circle cx="49" cy="67" r="3.5" fill="#FF9EB6" opacity="0.7"/>
+          </svg>
+        </div>
+        <svg width="30" height="60" viewBox="0 0 30 60" style="margin:0 -6px 40px;">
+          <path d="M4 30l7-7 3 3-4 4h12l-4-4 3-3 7 7-7 7-3-3 4-4H14l4 4-3 3z" fill="#FFCB4C"/>
+        </svg>
+        <div class="bounce-r">
+          <svg width="90" height="180" viewBox="0 0 70 140" fill="none">
+            <ellipse cx="35" cy="132" rx="20" ry="6" fill="#D8F3F8"/>
+            <rect x="21" y="88" width="28" height="32" rx="8" fill="#7FD1E0"/>
+            <rect x="24" y="86" width="22" height="12" rx="4" fill="#5FB8C9"/>
+            <path d="M20 100 Q10 96 4 100" stroke="#FFDCC2" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <path d="M54 96 Q60 106 52 116" stroke="#7FD1E0" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <rect x="26" y="118" width="8" height="16" rx="3" fill="#4A2545"/>
+            <rect x="36" y="118" width="8" height="16" rx="3" fill="#4A2545"/>
+            <circle cx="35" cy="62" r="22" fill="#FFDCC2"/>
+            <path d="M13 58 Q11 32 35 30 Q59 32 57 58 Q57 44 35 44 Q13 44 13 58Z" fill="#2F2340"/>
+            <circle cx="27" cy="61" r="2.4" fill="#4A2545"/>
+            <circle cx="43" cy="61" r="2.4" fill="#4A2545"/>
+            <path d="M27 70 Q35 78 43 70" stroke="#4A2545" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="badge">🏆 Officially the best duo since forever</div>
+      <div>
+        <button class="replay" id="replayBtn">‹ send this to someone else</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const landing = document.getElementById('landingScreen');
+  const tease = document.getElementById('teaseScreen');
+  const celebrate = document.getElementById('celebrateScreen');
+  const nameInput = document.getElementById('nameInput');
+
+  const teaseLines = [
+    ["Nice try.", "There is only one right answer here."],
+    ["Wrong button, bestie.", "The heart knows the way. Try the other one."],
+    ["Access denied.", "This page only accepts correct answers."],
+    ["Hmm, really?", "We both know which button you meant to press."]
+  ];
+
+  function showScreen(el){
+    [landing, tease, celebrate].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  document.getElementById('somethingElseBtn').addEventListener('click', () => {
+    const [t, s] = teaseLines[Math.floor(Math.random()*teaseLines.length)];
+    document.getElementById('teaseTitle').textContent = t;
+    document.getElementById('teaseSub').textContent = s;
+    showScreen(tease);
+    const card = tease.querySelector('.card');
+    card.classList.remove('wobble');
+    void card.offsetWidth;
+    card.classList.add('wobble');
+  });
+
+  document.getElementById('teaseBackBtn').addEventListener('click', () => {
+    showScreen(landing);
+  });
+
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    nameInput.value = '';
+    showScreen(landing);
+  });
+
+  document.getElementById('bestFriendBtn').addEventListener('click', () => {
+    const raw = nameInput.value.trim();
+    const name = raw.length ? raw.charAt(0).toUpperCase() + raw.slice(1) : 'you';
+    document.getElementById('heyName').textContent = 'Hey ' + name + '!';
+    showScreen(celebrate);
+    launchConfetti();
+  });
+
+  nameInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ document.getElementById('bestFriendBtn').click(); }
+  });
+
+  function launchConfetti(){
+    const colors = ['#FF6F91','#FFCB4C','#7FD1E0','#FFB6C9','#FF9EB6'];
+    const count = 60;
+    for(let i=0;i<count;i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random()*100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+      piece.style.animationDuration = (2.6 + Math.random()*2) + 's';
+      piece.style.animationDelay = (Math.random()*0.6) + 's';
+      piece.style.transform = 'rotate(' + Math.floor(Math.random()*360) + 'deg)';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 5200);
+    }
+  }
+</script>
+
+</body>
+</html>
